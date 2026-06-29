@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Salt: Self-Consistent Distribution Matching with Cache-Aware Training for Fast Video Generation</title>
+  <meta name="description" content="Salt - ECCV 2026. Self-Consistent Distribution Matching with Cache-Aware Training for fast few-step video generation.">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+
+  <style>
+    :root {
+      --ink: #111318;
+      --muted: #58606d;
+      --paper: #ffffff;
+      --soft: #f5f7fb;
+      --line: #dfe4ec;
+      --accent: #db3b3b;
+      --cool: #2378a7;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      color: var(--ink);
+      background: var(--paper);
+      font-family: "Noto Sans", "Inter", "Segoe UI", Arial, sans-serif;
+      letter-spacing: 0;
+    }
+
+    a {
+      color: var(--cool);
+    }
+
+    .hero {
+      background: linear-gradient(180deg, #fbfcff 0%, #eef3f8 100%);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero-body {
+      padding: 3.5rem 1.5rem 2.5rem;
+    }
+
+    .publication-title {
+      max-width: 980px;
+      margin: 0 auto;
+      font-size: 2.35rem;
+      font-weight: 750;
+      line-height: 1.18;
+    }
+
+    .publication-venue {
+      margin-top: 1rem;
+    }
+
+    .publication-authors {
+      max-width: 980px;
+      margin: 1rem auto 0;
+      font-size: 1.05rem;
+      line-height: 1.7;
+    }
+
+    .author-block {
+      display: inline-block;
+      margin: 0 .22rem;
+    }
+
+    .affiliations {
+      margin-top: .6rem;
+      color: var(--muted);
+      font-size: .95rem;
+    }
+
+    .publication-links {
+      margin-top: 1.25rem;
+    }
+
+    .publication-links .button {
+      margin: .25rem;
+      min-width: 112px;
+    }
+
+    .section {
+      padding: 2.7rem 1.5rem;
+    }
+
+    .section.is-soft {
+      background: var(--soft);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section.is-darkband {
+      color: #f4f7fb;
+      background: #111318;
+    }
+
+    .container.narrow {
+      max-width: 860px;
+    }
+
+    .container.wide {
+      max-width: 1120px;
+    }
+
+    .section-title {
+      color: inherit;
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin-bottom: 1.1rem;
+    }
+
+    .section-subtitle {
+      color: var(--muted);
+      margin: -.45rem 0 1.3rem;
+      line-height: 1.6;
+    }
+
+    .is-darkband .section-subtitle {
+      color: #aeb8c5;
+    }
+
+    .content p {
+      font-size: 1.04rem;
+      line-height: 1.72;
+    }
+
+    .media-frame {
+      overflow: hidden;
+      border: 1px solid rgba(17, 19, 24, .1);
+      border-radius: 8px;
+      background: #050609;
+      box-shadow: 0 12px 34px rgba(17, 19, 24, .1);
+    }
+
+    .teaser-img,
+    .paper-img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .caption {
+      color: var(--muted);
+      font-size: .92rem;
+      line-height: 1.55;
+      margin-top: .7rem;
+      text-align: center;
+    }
+
+    .is-darkband .caption {
+      color: #aeb8c5;
+    }
+
+    .highlight-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 1.3rem;
+    }
+
+    .highlight-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 1rem;
+      background: #fff;
+    }
+
+    .highlight-card strong {
+      display: block;
+      color: var(--accent);
+      margin-bottom: .45rem;
+    }
+
+    .highlight-card p {
+      color: var(--muted);
+      font-size: .95rem;
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    .method-panel {
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, .16);
+      border-radius: 8px;
+      background: #000;
+    }
+
+    .video-case {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      margin-bottom: 1.35rem;
+      overflow: hidden;
+    }
+
+    .case-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: .85rem 1rem;
+      border-bottom: 1px solid var(--line);
+      background: #fbfcff;
+    }
+
+    .case-title {
+      font-weight: 700;
+    }
+
+    .case-prompt {
+      color: var(--muted);
+      font-size: .9rem;
+      line-height: 1.45;
+      text-align: right;
+    }
+
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
+    }
+
+    .video-cell {
+      min-width: 0;
+      border-right: 1px solid var(--line);
+    }
+
+    .video-cell:last-child {
+      border-right: 0;
+    }
+
+    .video-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 36px;
+      font-size: .86rem;
+      font-weight: 700;
+      color: #fff;
+      background: #2d3440;
+    }
+
+    .video-label.ours {
+      background: var(--accent);
+    }
+
+    video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 832 / 480;
+      background: #000;
+      object-fit: cover;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 1.1rem;
+    }
+
+    .metric-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 1rem;
+      background: #fff;
+      text-align: center;
+    }
+
+    .metric-value {
+      color: var(--cool);
+      font-size: 1.65rem;
+      font-weight: 750;
+      line-height: 1;
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: .92rem;
+      margin-top: .55rem;
+    }
+
+    .bibtex-box {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f8fafc;
+      padding: 1.1rem;
+      font-size: .9rem;
+    }
+
+    .bibtex-box pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    footer.footer {
+      padding: 2rem 1.5rem;
+      background: #111318;
+      color: #aeb8c5;
+    }
+
+    footer a {
+      color: #dce7f3;
+    }
+
+    @media (max-width: 900px) {
+      .publication-title {
+        font-size: 1.85rem;
+      }
+
+      .highlight-grid,
+      .metric-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .case-header {
+        display: block;
+      }
+
+      .case-prompt {
+        margin-top: .35rem;
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .hero-body {
+        padding-top: 2.4rem;
+      }
+
+      .publication-title {
+        font-size: 1.45rem;
+      }
+
+      .video-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .video-cell,
+      .video-cell:last-child {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .video-cell:last-child {
+        border-bottom: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <section class="hero">
+    <div class="hero-body">
+      <div class="container has-text-centered">
+        <h1 class="publication-title">
+          Salt: Self-Consistent Distribution Matching with Cache-Aware Training for Fast Video Generation
+        </h1>
+        <div class="publication-venue">
+          <span class="tag is-danger is-medium">ECCV 2026</span>
+        </div>
+        <div class="publication-authors">
+          <span class="author-block"><a href="https://xingtongge.github.io" target="_blank">Xingtong Ge</a><sup>1,2</sup>,</span>
+          <span class="author-block">Yi Zhang<sup>2</sup>,</span>
+          <span class="author-block">Yushi Huang<sup>1</sup>,</span>
+          <span class="author-block">Dailan He<sup>2</sup>,</span>
+          <span class="author-block">Xiahong Wang<sup>2</sup>,</span>
+          <span class="author-block">Bingqi Ma<sup>2</sup>,</span>
+          <span class="author-block">Guanglu Song<sup>2</sup>,</span>
+          <span class="author-block">Yu Liu<sup>2</sup>,</span>
+          <span class="author-block">Jun Zhang<sup>1</sup></span>
+        </div>
+        <div class="affiliations">
+          <sup>1</sup>Hong Kong University of Science and Technology &nbsp;
+          <sup>2</sup>Vivix Group Limited
+        </div>
+        <div class="publication-links">
+          <a class="button is-rounded is-dark" href="https://arxiv.org/abs/2604.03118" target="_blank">
+            <span class="icon"><i class="ai ai-arxiv"></i></span><span>arXiv</span>
+          </a>
+          <a class="button is-rounded is-dark" href="https://github.com/XingtongGe/Salt" target="_blank">
+            <span class="icon"><i class="fab fa-github"></i></span><span>Code</span>
+          </a>
+          <a class="button is-rounded is-dark" href="#videos">
+            <span class="icon"><i class="fas fa-play"></i></span><span>Videos</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container wide">
+      <div class="media-frame">
+        <img class="teaser-img" src="static/images/teaser.jpg" alt="Qualitative results from Salt for fast video generation">
+      </div>
+      <p class="caption">
+        Salt improves few-step video generation quality and temporal stability for both non-autoregressive and autoregressive settings.
+      </p>
+    </div>
+  </section>
+
+  <section class="section is-soft">
+    <div class="container narrow">
+      <h2 class="section-title">Abstract</h2>
+      <div class="content">
+        <p>
+          Distilling video generation models to extremely low inference budgets is crucial for real-time deployment, yet remains difficult. Trajectory-style consistency distillation can become conservative under complex video dynamics, while Distribution Matching Distillation (DMD) produces sharper samples but lacks an explicit constraint on how denoising updates compose across timesteps. Salt addresses this gap with Self-Consistent Distribution Matching Distillation (SC-DMD), which regularizes the endpoint-consistent composition of consecutive denoising updates. For real-time autoregressive video generation, Salt further treats the KV cache as a quality-parameterized condition and introduces Cache-Distribution-Aware training with multi-step rollouts and cache-conditioned feature alignment. Across non-autoregressive and autoregressive backbones, Salt improves low-NFE video generation while adding no inference overhead.
+        </p>
+      </div>
+
+      <div class="highlight-grid">
+        <div class="highlight-card">
+          <strong>Compositional Regularization</strong>
+          <p>SC-DMD penalizes the semigroup defect between direct and composed denoising updates, improving multi-step rollout coherence.</p>
+        </div>
+        <div class="highlight-card">
+          <strong>Distribution Matching</strong>
+          <p>The method keeps DMD as the primary alignment signal, preserving sharpness and avoiding over-smoothed trajectory averages.</p>
+        </div>
+        <div class="highlight-card">
+          <strong>Cache-Aware Training</strong>
+          <p>Mixed-step autoregressive rollouts expose the model to varying cache quality and transfer high-step features to low-step outputs.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section is-darkband">
+    <div class="container wide">
+      <h2 class="section-title has-text-centered">Method Overview</h2>
+      <p class="section-subtitle has-text-centered">
+        Salt combines self-consistent distribution matching with cache-aware mixed-step training for stable few-step generation.
+      </p>
+      <div class="method-panel">
+        <img class="paper-img" src="static/images/overview.png" alt="Overview of Salt training">
+      </div>
+      <p class="caption">
+        SC-DMD encourages consecutive student updates to compose coherently, while cache-conditioned alignment improves low-step autoregressive rollouts.
+      </p>
+    </div>
+  </section>
+
+  <section id="videos" class="section">
+    <div class="container wide">
+      <h2 class="section-title has-text-centered">Video Comparisons</h2>
+      <p class="section-subtitle has-text-centered">
+        Qualitative comparisons between the Causal Forcing baseline and Salt under the same prompts.
+      </p>
+
+      <div class="video-case">
+        <div class="case-header">
+          <div class="case-title">Case 1</div>
+          <div class="case-prompt">A couple in formal evening wear caught in a heavy downpour.</div>
+        </div>
+        <div class="video-grid">
+          <div class="video-cell">
+            <div class="video-label">Causal Forcing</div>
+            <video src="static/videos/umbrella_baseline.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
+          </div>
+          <div class="video-cell">
+            <div class="video-label ours">Salt</div>
+            <video src="static/videos/umbrella_ours.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
+          </div>
+        </div>
+      </div>
+
+      <div class="video-case">
+        <div class="case-header">
+          <div class="case-title">Case 2</div>
+          <div class="case-prompt">A stage performance with a trumpet under dramatic lighting.</div>
+        </div>
+        <div class="video-grid">
+          <div class="video-cell">
+            <div class="video-label">Causal Forcing</div>
+            <video src="static/videos/stage_baseline.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
+          </div>
+          <div class="video-cell">
+            <div class="video-label ours">Salt</div>
+            <video src="static/videos/stage_ours.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
+          </div>
+        </div>
+      </div>
+
+      <div class="video-case">
+        <div class="case-header">
+          <div class="case-title">Case 3</div>
+          <div class="case-prompt">A watercolor-style reading scene with consistent identity.</div>
+        </div>
+        <div class="video-grid">
+          <div class="video-cell">
+            <div class="video-label">Causal Forcing</div>
+            <video src="static/videos/reading_baseline.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
+          </div>
+          <div class="video-cell">
+            <div class="video-label ours">Salt</div>
+            <video src="static/videos/reading_ours.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
+          </div>
+        </div>
+      </div>
+
+      <div class="video-case">
+        <div class="case-header">
+          <div class="case-title">Case 4</div>
+          <div class="case-prompt">Macro fruit rotation with water drops and stable object layout.</div>
+        </div>
+        <div class="video-grid">
+          <div class="video-cell">
+            <div class="video-label">Causal Forcing</div>
+            <video src="static/videos/plums_baseline.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
+          </div>
+          <div class="video-cell">
+            <div class="video-label ours">Salt</div>
+            <video src="static/videos/plums_ours.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section is-soft">
+    <div class="container wide">
+      <h2 class="section-title has-text-centered">Results</h2>
+      <p class="section-subtitle has-text-centered">
+        Salt improves few-step video generation across standard and autoregressive evaluation settings.
+      </p>
+      <div class="metric-grid">
+        <div class="metric-card">
+          <div class="metric-value">80.72</div>
+          <div class="metric-label">VBench Total on Wan 2.1 T2V 1.3B, 4 NFE</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">85.43</div>
+          <div class="metric-label">Quality score for Ours - Causal Forcing, 4 NFE</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">0.0111</div>
+          <div class="metric-label">Lower local semigroup defect than DMD baseline</div>
+        </div>
+      </div>
+
+      <div class="media-frame" style="margin-top:1.6rem;">
+        <img class="paper-img" src="static/images/ablation.jpg" alt="Ablation visualization for self-consistent distribution matching">
+      </div>
+      <p class="caption">
+        Self-consistency regularization improves structural stability and visual fidelity under few-step generation.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container narrow">
+      <h2 class="section-title">BibTeX</h2>
+      <div class="bibtex-box">
+<pre>@inproceedings{ge2026salt,
+  title={Salt: Self-Consistent Distribution Matching with Cache-Aware Training for Fast Video Generation},
+  author={Ge, Xingtong and Zhang, Yi and Huang, Yushi and He, Dailan and Wang, Xiahong and Ma, Bingqi and Song, Guanglu and Liu, Yu and Zhang, Jun},
+  booktitle={European Conference on Computer Vision},
+  year={2026}
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container has-text-centered">
+      <p>
+        Project page for <a href="https://github.com/XingtongGe/Salt" target="_blank">Salt</a>.
+        Template adapted from academic project page layouts including Nerfies-style pages.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>
