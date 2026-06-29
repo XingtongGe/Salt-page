@@ -185,9 +185,17 @@
 
     .method-panel {
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, .16);
+      border: 1px solid var(--line);
       border-radius: 8px;
-      background: #000;
+      background: #fff;
+      box-shadow: 0 8px 24px rgba(17, 19, 24, .08);
+      margin-top: 1rem;
+    }
+
+    .method-panel.compact {
+      max-width: 980px;
+      margin-left: auto;
+      margin-right: auto;
     }
 
     .video-case {
@@ -293,6 +301,83 @@
       color: var(--muted);
       font-size: .92rem;
       margin-top: .55rem;
+    }
+
+    .table-block {
+      margin-top: 1.6rem;
+    }
+
+    .table-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: .55rem;
+    }
+
+    .table-note {
+      color: var(--muted);
+      font-size: .88rem;
+      line-height: 1.45;
+      margin-top: .55rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    table.results-table {
+      width: 100%;
+      min-width: 780px;
+      border-collapse: collapse;
+      font-size: .88rem;
+      line-height: 1.35;
+    }
+
+    table.results-table th,
+    table.results-table td {
+      padding: .55rem .65rem;
+      border-bottom: 1px solid var(--line);
+      text-align: center;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    table.results-table th:first-child,
+    table.results-table td:first-child {
+      text-align: left;
+    }
+
+    table.results-table thead th {
+      color: #262b34;
+      background: #f4f6fa;
+      font-weight: 700;
+    }
+
+    table.results-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    table.results-table .group-row td {
+      color: #323946;
+      background: #eef1f6;
+      font-style: italic;
+      font-weight: 600;
+      text-align: left;
+    }
+
+    table.results-table .ours-row td:first-child {
+      font-weight: 700;
+    }
+
+    table.results-table .best {
+      font-weight: 800;
+    }
+
+    table.results-table .second {
+      text-decoration: underline;
+      text-underline-offset: 2px;
     }
 
     .bibtex-box {
@@ -443,17 +528,27 @@
     </div>
   </section>
 
-  <section class="section is-darkband">
+  <section class="section">
     <div class="container wide">
       <h2 class="section-title has-text-centered">Method Overview</h2>
       <p class="section-subtitle has-text-centered">
-        Salt combines self-consistent distribution matching with cache-aware mixed-step training for stable few-step generation.
+        Salt combines SC-DMD for compositional few-step denoising with cache-aware mixed-step autoregressive training.
       </p>
-      <div class="method-panel">
-        <img class="paper-img" src="static/images/overview.png" alt="Overview of Salt training">
+
+      <h3 class="subsection-title has-text-centered">SC-DMD: Semigroup-Defect Regularization</h3>
+      <div class="method-panel compact">
+        <img class="paper-img" src="static/images/scdmd_overview.png" alt="Conceptual comparison between consistency distillation, shortcut models, DMD, and SC-DMD">
       </div>
       <p class="caption">
-        SC-DMD encourages consecutive student updates to compose coherently, while cache-conditioned alignment improves low-step autoregressive rollouts.
+        SC-DMD keeps distribution matching as the primary objective while adding a self-consistency regularizer on composed denoising updates.
+      </p>
+
+      <h3 class="subsection-title has-text-centered">Salt: Cache-Aware Mixed-Step Training</h3>
+      <div class="method-panel">
+        <img class="paper-img" src="static/images/salt_overview.png" alt="Overview of Salt cache-aware mixed-step autoregressive training">
+      </div>
+      <p class="caption">
+        Salt samples few-step trajectories, applies SC-DMD over denoising chunks, and aligns low-quality cache rollouts with high-quality references.
       </p>
     </div>
   </section>
@@ -537,22 +632,206 @@
 
   <section class="section is-soft">
     <div class="container wide">
-      <h2 class="section-title has-text-centered">Results</h2>
+      <h2 class="section-title has-text-centered">Quantitative Results</h2>
       <p class="section-subtitle has-text-centered">
-        Salt improves few-step video generation across standard and autoregressive evaluation settings.
+        Salt improves few-step video generation across image-to-video, short autoregressive, and long-horizon settings.
       </p>
       <div class="metric-grid">
         <div class="metric-card">
-          <div class="metric-value">80.72</div>
-          <div class="metric-label">VBench Total on Wan 2.1 T2V 1.3B, 4 NFE</div>
+          <div class="metric-value">93.90</div>
+          <div class="metric-label">Best I2V Score on Wan 2.1 I2V 14B, 4 NFE</div>
         </div>
         <div class="metric-card">
-          <div class="metric-value">85.43</div>
-          <div class="metric-label">Quality score for Ours - Causal Forcing, 4 NFE</div>
+          <div class="metric-value">85.08</div>
+          <div class="metric-label">VBench Total for Ours - Causal Forcing, 4 NFE</div>
         </div>
         <div class="metric-card">
-          <div class="metric-value">0.0111</div>
-          <div class="metric-label">Lower local semigroup defect than DMD baseline</div>
+          <div class="metric-value">79.27</div>
+          <div class="metric-label">VBench-Long Total for Ours - LongLive, 30-second rollouts</div>
+        </div>
+      </div>
+
+      <div class="table-block">
+        <div class="table-title">Table 1. VBench-I2V Results on Wan 2.1 14B</div>
+        <div class="table-wrap">
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>NFE</th>
+                <th>I2V Score</th>
+                <th>Quality</th>
+                <th>Backg. Consist.</th>
+                <th>Motion Smooth.</th>
+                <th>Dynamic Degree</th>
+                <th>Imaging Quality</th>
+                <th>Temporal Flicker</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="group-row"><td colspan="9">Consistency distillation</td></tr>
+              <tr><td>PCM [36]</td><td>8</td><td>93.63</td><td>78.52</td><td class="best">97.34</td><td>98.24</td><td>30.98</td><td>70.42</td><td class="best">97.67</td></tr>
+              <tr class="group-row"><td colspan="9">Distribution matching</td></tr>
+              <tr><td>DMD [42]</td><td>4</td><td>93.09</td><td>78.89</td><td>92.79</td><td>97.99</td><td>58.46</td><td>70.35</td><td>95.21</td></tr>
+              <tr><td>LightX2V [6]</td><td>4</td><td>93.50</td><td class="second">80.92</td><td>95.87</td><td>97.89</td><td class="second">60.33</td><td>71.67</td><td>96.30</td></tr>
+              <tr class="ours-row"><td>Ours</td><td>4</td><td class="best">93.90</td><td>80.86</td><td class="second">95.97</td><td class="best">98.37</td><td>52.85</td><td class="best">72.16</td><td class="second">97.41</td></tr>
+              <tr class="ours-row"><td>Ours-alpha</td><td>4</td><td class="second">93.88</td><td class="best">81.71</td><td>95.46</td><td class="second">98.30</td><td class="best">68.13</td><td class="second">72.08</td><td>96.48</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">Higher is better. Bold indicates best and underline indicates second best within the table.</p>
+      </div>
+
+      <div class="table-block">
+        <div class="table-title">Table 2. VBench Results for 5-Second Video Generation</div>
+        <div class="table-wrap">
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>#Params</th>
+                <th>Resolution</th>
+                <th>NFE</th>
+                <th>Total</th>
+                <th>Quality</th>
+                <th>Semantic</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="group-row"><td colspan="7">Diffusion models</td></tr>
+              <tr><td>rCM [46]</td><td>1.3B</td><td>832 x 480</td><td>4</td><td>82.73</td><td>83.65</td><td class="best">79.04</td></tr>
+              <tr><td>DMD [42]</td><td>1.3B</td><td>832 x 480</td><td>4</td><td>82.78</td><td>84.39</td><td>76.36</td></tr>
+              <tr><td>DMD [42]</td><td>1.3B</td><td>832 x 480</td><td>2</td><td>82.41</td><td>83.49</td><td>78.06</td></tr>
+              <tr class="ours-row"><td>Ours (SC-DMD)</td><td>1.3B</td><td>832 x 480</td><td>4</td><td class="best">83.19</td><td class="best">84.42</td><td class="second">78.30</td></tr>
+              <tr class="ours-row"><td>Ours (SC-DMD)</td><td>1.3B</td><td>832 x 480</td><td>2</td><td>82.85</td><td>84.06</td><td>78.01</td></tr>
+              <tr class="group-row"><td colspan="7">Autoregressive models</td></tr>
+              <tr><td>CausVid [43]</td><td>1.3B</td><td>832 x 480</td><td>4</td><td>81.20</td><td>84.05</td><td>69.80</td></tr>
+              <tr><td>Self Forcing [13]</td><td>1.3B</td><td>832 x 480</td><td>4</td><td>84.20</td><td>84.74</td><td>82.05</td></tr>
+              <tr class="ours-row"><td>Ours - Self Forcing</td><td>1.3B</td><td>832 x 480</td><td>4</td><td>84.47</td><td>85.27</td><td>81.28</td></tr>
+              <tr><td>LongLive [39]</td><td>1.3B</td><td>832 x 480</td><td>4</td><td>84.40</td><td>85.12</td><td>81.53</td></tr>
+              <tr class="ours-row"><td>Ours - LongLive</td><td>1.3B</td><td>832 x 480</td><td>4</td><td>84.93</td><td>85.41</td><td class="best">83.00</td></tr>
+              <tr><td>Causal Forcing [47]</td><td>1.3B</td><td>832 x 480</td><td>4</td><td>84.62</td><td>85.41</td><td>81.47</td></tr>
+              <tr class="ours-row"><td>Ours - Causal Forcing</td><td>1.3B</td><td>832 x 480</td><td>4</td><td class="best">85.08</td><td class="best">85.96</td><td>81.59</td></tr>
+              <tr class="ours-row"><td>Ours - Causal Forcing</td><td>1.3B</td><td>832 x 480</td><td>2</td><td>84.80</td><td>85.63</td><td>81.49</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="table-block">
+        <div class="table-title">Table 3. VBench-Long Results for 30-Second Autoregressive Generation</div>
+        <div class="table-wrap">
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Total</th>
+                <th>Quality</th>
+                <th>Semantic</th>
+                <th>Subject Consist.</th>
+                <th>Temp. Flicker</th>
+                <th>Motion Smooth.</th>
+                <th>Dynamic Degree</th>
+                <th>Aesthetic Quality</th>
+                <th>Imaging Quality</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="group-row"><td colspan="10">Causal Forcing family</td></tr>
+              <tr><td>Causal Forcing [47]</td><td>78.11</td><td class="best">82.57</td><td>60.25</td><td>96.29</td><td>95.47</td><td>97.67</td><td class="best">76.95</td><td>56.50</td><td>71.12</td></tr>
+              <tr class="ours-row"><td>Ours - Causal Forcing</td><td class="best">78.28</td><td>82.15</td><td class="best">62.77</td><td class="best">97.16</td><td class="best">96.95</td><td class="best">98.32</td><td>54.02</td><td class="best">57.42</td><td>70.99</td></tr>
+              <tr class="group-row"><td colspan="10">LongLive family</td></tr>
+              <tr><td>LongLive [39]</td><td>79.03</td><td>82.82</td><td>63.88</td><td class="best">97.36</td><td>96.62</td><td>98.16</td><td>63.45</td><td>58.26</td><td class="best">70.90</td></tr>
+              <tr class="ours-row"><td>Ours - LongLive</td><td class="best">79.27</td><td class="best">82.90</td><td class="best">64.74</td><td>97.28</td><td class="best">96.92</td><td class="best">98.29</td><td class="best">63.68</td><td class="best">58.35</td><td>70.07</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container wide">
+      <h2 class="section-title has-text-centered">Ablation Study</h2>
+      <p class="section-subtitle has-text-centered">
+        Ablations isolate the effect of self-consistency regularization and cache-aware autoregressive training.
+      </p>
+
+      <div class="table-block">
+        <div class="table-title">SC-DMD Ablation on Wan 2.1 T2V</div>
+        <div class="table-wrap">
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Quality</th>
+                <th>Semantic</th>
+                <th>Total</th>
+                <th>Spatial Rel.</th>
+                <th>Multi-Objects</th>
+                <th>Object Class</th>
+                <th>Imaging Q.</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>DMD-8</td><td>84.05</td><td>76.50</td><td>82.54</td><td>67.13</td><td>78.98</td><td>93.47</td><td>65.46</td></tr>
+              <tr><td>DMD-4</td><td>84.39</td><td>76.36</td><td>82.78</td><td>69.49</td><td>79.37</td><td>93.23</td><td>64.73</td></tr>
+              <tr class="ours-row"><td>SC-DMD (Ours)</td><td class="best">84.42</td><td class="best">78.30</td><td class="best">83.19</td><td class="best">72.32</td><td class="best">85.72</td><td class="best">95.16</td><td class="best">66.40</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="table-block">
+        <div class="table-title">Rebuttal Ablation: SC-DMD vs. Shortcut-Style Alternatives</div>
+        <div class="table-wrap">
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Quality</th>
+                <th>Semantic</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="group-row"><td colspan="4">SC vs. SC-DMD at 4 NFEs</td></tr>
+              <tr><td>SCFM</td><td>79.47</td><td>70.63</td><td>77.70</td></tr>
+              <tr><td>Naive DMD + SCFM</td><td>77.17</td><td>66.64</td><td>75.06</td></tr>
+              <tr><td>DMD-4</td><td>84.39</td><td>76.36</td><td>82.78</td></tr>
+              <tr class="ours-row"><td>SC-DMD</td><td class="best">84.76</td><td>77.77</td><td class="best">83.36</td></tr>
+              <tr class="group-row"><td colspan="4">Sensitivity to lambda_SC</td></tr>
+              <tr><td>lambda_SC = 0.4</td><td>84.40</td><td>78.11</td><td>83.27</td></tr>
+              <tr><td>lambda_SC = 1.0</td><td>84.21</td><td class="best">78.29</td><td>83.02</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="table-block">
+        <div class="table-title">Autoregressive Training Component Ablation on Causal Forcing</div>
+        <div class="table-wrap">
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>NFE</th>
+                <th>Quality</th>
+                <th>Semantic</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="group-row"><td colspan="5">4-NFE main ablation</td></tr>
+              <tr><td>Causal Forcing official baseline</td><td>4</td><td>85.41</td><td>81.47</td><td>84.62</td></tr>
+              <tr><td>CF + naive LSC</td><td>4</td><td>84.35</td><td>81.77</td><td>83.83</td></tr>
+              <tr><td>CF + mixed-step + LSC</td><td>4</td><td>85.91</td><td>81.48</td><td>85.02</td></tr>
+              <tr class="ours-row"><td>Ours (full)</td><td>4</td><td class="best">85.96</td><td class="best">81.59</td><td class="best">85.08</td></tr>
+              <tr class="group-row"><td colspan="5">2-NFE low-budget transfer</td></tr>
+              <tr><td>CF + mixed-step + LSC</td><td>2</td><td>85.62</td><td>80.65</td><td>84.63</td></tr>
+              <tr class="ours-row"><td>Ours (full)</td><td>2</td><td class="best">85.63</td><td class="best">81.49</td><td class="best">84.80</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
 
