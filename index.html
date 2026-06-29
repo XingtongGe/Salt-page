@@ -196,6 +196,9 @@
       background: #fff;
       margin-bottom: 1.35rem;
       overflow: hidden;
+      max-width: 920px;
+      margin-left: auto;
+      margin-right: auto;
     }
 
     .case-header {
@@ -270,6 +273,13 @@
       padding: 1rem;
       background: #fff;
       text-align: center;
+    }
+
+    .subsection-title {
+      color: inherit;
+      font-size: 1.18rem;
+      font-weight: 700;
+      margin: 2rem 0 .75rem;
     }
 
     .metric-value {
@@ -546,11 +556,67 @@
         </div>
       </div>
 
+      <h3 class="subsection-title has-text-centered">Self-Consistency Across Euler Steps</h3>
+      <p class="section-subtitle has-text-centered">
+        SC-DMD keeps the generated structure more stable as Euler sampling uses 2, 4, and 8 denoising steps.
+      </p>
+
+      <div class="video-case">
+        <div class="case-header">
+          <div class="case-title">Euler 2-Step</div>
+          <div class="case-prompt">DMD vs SC-DMD under the same prompt and sampler.</div>
+        </div>
+        <div class="video-grid">
+          <div class="video-cell">
+            <div class="video-label">DMD</div>
+            <video src="static/videos/sc_euler_2step_dmd.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
+          </div>
+          <div class="video-cell">
+            <div class="video-label ours">SC-DMD</div>
+            <video src="static/videos/sc_euler_2step_scdmd.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
+          </div>
+        </div>
+      </div>
+
+      <div class="video-case">
+        <div class="case-header">
+          <div class="case-title">Euler 4-Step</div>
+          <div class="case-prompt">Compositional regularization reduces structure drift in few-step rollouts.</div>
+        </div>
+        <div class="video-grid">
+          <div class="video-cell">
+            <div class="video-label">DMD</div>
+            <video src="static/videos/sc_euler_4step_dmd.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
+          </div>
+          <div class="video-cell">
+            <div class="video-label ours">SC-DMD</div>
+            <video src="static/videos/sc_euler_4step_scdmd.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
+          </div>
+        </div>
+      </div>
+
+      <div class="video-case">
+        <div class="case-header">
+          <div class="case-title">Euler 8-Step</div>
+          <div class="case-prompt">SC-DMD maintains cleaner visual details under longer composed denoising trajectories.</div>
+        </div>
+        <div class="video-grid">
+          <div class="video-cell">
+            <div class="video-label">DMD</div>
+            <video src="static/videos/sc_euler_8step_dmd.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
+          </div>
+          <div class="video-cell">
+            <div class="video-label ours">SC-DMD</div>
+            <video src="static/videos/sc_euler_8step_scdmd.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
+          </div>
+        </div>
+      </div>
+
       <div class="media-frame" style="margin-top:1.6rem;">
         <img class="paper-img" src="static/images/ablation.jpg" alt="Ablation visualization for self-consistent distribution matching">
       </div>
       <p class="caption">
-        Self-consistency regularization improves structural stability and visual fidelity under few-step generation.
+        Additional frame-level visualization of self-consistency regularization under few-step generation.
       </p>
     </div>
   </section>
